@@ -96,6 +96,46 @@ public class SinhVienDao {
         }
     }
 
+    /**
+     * Đếm số sinh viên có điểm >= 5
+     */
+    public int demSinhVienDat() {
+        SQLiteDatabase db = helper.getReadableDatabase();
+
+        Cursor c = db.rawQuery(
+                "SELECT COUNT(*) FROM " + DbHelper.TABLE + " WHERE " + DbHelper.COL_DIEM + " >= 5",
+                null
+        );
+
+        try {
+            return c.moveToFirst() ? c.getInt(0) : 0;
+        } finally {
+            c.close();
+        }
+    }
+
+    /**
+     * Lấy điểm cao nhất của lớp
+     */
+    public double diemCaoNhat() {
+        SQLiteDatabase db = helper.getReadableDatabase();
+
+        Cursor c = db.rawQuery(
+                "SELECT MAX(" + DbHelper.COL_DIEM + ") FROM " + DbHelper.TABLE,
+                null
+        );
+
+        try {
+            if(c.moveToFirst() && !c.isNull(0)) {
+                return c.getDouble(0);
+            }
+
+            return 0;
+        } finally {
+            c.close();
+        }
+    }
+
     /** Gọi khi không dùng nữa (ví dụ trong onDestroy của Activity). */
     public void dong() {
         helper.close();

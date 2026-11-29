@@ -6,6 +6,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.content.SharedPreferences;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,6 +25,7 @@ public class MainActivity extends AppCompatActivity {
     private SinhVienDao dao;
     private final List<SinhVien> danhSach = new ArrayList<>();
     private SinhVienAdapter adapter;
+    private SharedPreferences preferences;
 
     private EditText edtMaSv, edtHoTen, edtLop, edtDiem;
     private TextView tvThongKe;
@@ -43,7 +45,24 @@ public class MainActivity extends AppCompatActivity {
         edtHoTen = findViewById(R.id.edtHoTen);
         edtLop = findViewById(R.id.edtLop);
         edtDiem = findViewById(R.id.edtDiem);
+
         tvThongKe = findViewById(R.id.tvThongKe);
+
+        // Khởi tạo SharedPreferences
+        preferences = getSharedPreferences(
+                "cai_dat",
+                MODE_PRIVATE
+        );
+
+        // Đọc  tên lớp mặc định đã lưu
+        String lopMacDinh = preferences.getString(
+                "lop_mac_dinh",
+                ""
+        );
+
+        // Hiển thị tên lớp lên ô nhập
+        edtLop.setText(lopMacDinh);
+
         Button btnThem = findViewById(R.id.btnThem);
 
         RecyclerView rv = findViewById(R.id.rvSinhVien);
@@ -62,8 +81,26 @@ public class MainActivity extends AppCompatActivity {
     private void napDanhSach() {
         danhSach.clear();
         danhSach.addAll(dao.layTatCa());
+
         adapter.notifyDataSetChanged();
-        tvThongKe.setText(getString(R.string.thong_ke, dao.dem(), dao.diemTrungBinh()));
+
+        int tongSinhVien = dao.dem();
+        int sinhVienDat = dao.demSinhVienDat();
+
+        double diemTrungBinh = dao.diemTrungBinh();
+        double diemCaoNhat = dao.diemCaoNhat();
+
+        tvThongKe.setText(
+                String.format(
+                        java.util.Locale.US,
+                        "Tổng: %d sinh viên | Đạt: %d | TB: %.2f | Cao nhất: %.2f",
+                        tongSinhVien,
+                        sinhVienDat,
+                        diemTrungBinh,
+                        diemCaoNhat
+                )
+        );
+
         Log.d(TAG, "Nạp " + danhSach.size() + " sinh viên từ CSDL");
     }
 
@@ -105,6 +142,9 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.err_trung_ma, Toast.LENGTH_SHORT).show();
             return;
         }
+
+        // Lưu tên lớp mặc định
+        preferences.edit().putString("lop_mac_dinh", lop).apply();
 
         Log.d(TAG, "Đã thêm sinh viên, id = " + id);
         Toast.makeText(this, getString(R.string.da_them, id), Toast.LENGTH_SHORT).show();
